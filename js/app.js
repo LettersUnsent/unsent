@@ -44,10 +44,10 @@
     id: 'sample-winter-letter',
     to: '明年冬天的自己',
     body: [
-      '下午把信纸和火漆都调顺了，干脆留一封示例信放在抽屉里。',
-      '平时挺常遇到那种话打到一半又删掉的时候，拿张本地信纸装着，不想留就烧掉，想过阵子再看就盖个火漆折起来。',
+      '写完抽屉和火漆那块功能，顺手留一封示例信在这儿当测试。',
+      '平时老遇到话打了一大段又全删掉的时候，干脆拿网页做张纸装着，不想留就点烧掉，想过阵子再看就盖个章收起来。',
       '',
-      '明年冬天要是再翻到这页，希望那时候比今年从容一点。'
+      '等明年冬天再点开这里，希望今年纠结的那些事早就翻篇了。'
     ].join('\n'),
     from: '去年的我',
     writtenDate: '2026-12-26',
@@ -60,7 +60,7 @@
       {
         id: 'sample-ps-1',
         date: '2026-12-26',
-        text: '拆开旧信后可以在这里添一句后来的回看附言，和写信那天留个照应。'
+        text: '拆开旧信后可以在最下面补一句回看附言，和当时留个照应。'
       }
     ],
     createdAt: '2026-12-26T20:00:00',
@@ -1194,7 +1194,7 @@
               ? `<div class="ps-add-wrap">
                   <button type="button" class="text-btn" id="btn-ps-toggle">+ 添一条回看附言</button>
                   <form class="ps-form" id="ps-form" hidden>
-                    <textarea id="ps-input" placeholder="隔了一段时间再看这封信，想补一句什么？"></textarea>
+                    <textarea id="ps-input" placeholder="隔了阵子再翻到这封信，想补一句什么？"></textarea>
                     <div class="ps-form-actions">
                       <button type="button" class="text-btn" id="btn-ps-cancel">取消</button>
                       <button type="submit" class="btn btn-primary">写下附言</button>
