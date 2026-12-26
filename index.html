@@ -4,11 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>未寄出的信 · unsent</title>
-  <meta name="description" content="一张安静的本地信纸，装那些打好了字又没发出去的话。">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f6f4ef'/%3E%3Crect x='4' y='7' width='24' height='18' rx='1.5' fill='none' stroke='%231f1d1a' stroke-width='1.8'/%3E%3Cpath d='M5 8.5l11 8.5 11-8.5' fill='none' stroke='%231f1d1a' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16.5' r='3' fill='%239e3a2e'/%3E%3C/svg%3E">
+  <meta name="description" content="一张留在本地书桌上的信纸，用来装那些打好了字又没发出去的话。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f6f4ef'/%3E%3Crect x='4' y='7' width='24' height='18' rx='1.5' fill='none' stroke='%231f1d1a' stroke-width='1.8'/%3E%3Cpath d='M5 8.5l11 8.5 11-8.5' fill='none' stroke='%231f1d1a' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16.5' r='3.2' fill='%239c372b'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-paper="xuan">
+  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+
   <div class="shell">
     <header class="topbar" aria-label="主导航">
       <div class="brand">
@@ -16,179 +18,330 @@
         <span class="brand-sub">unsent</span>
       </div>
 
-      <nav class="nav" role="tablist">
-        <button type="button" class="nav-btn is-active" data-view="write" role="tab" aria-selected="true">写一封</button>
-        <button type="button" class="nav-btn" data-view="drawer" role="tab" aria-selected="false">
-          抽屉 <span class="nav-count" id="drawer-count">0</span>
-        </button>
-        <button type="button" class="nav-btn" data-view="open" role="tab" aria-selected="false">拆封文件</button>
-      </nav>
+      <div class="topbar-right">
+        <nav class="nav" role="tablist">
+          <button type="button" class="nav-btn is-active" data-view="write" role="tab" aria-selected="true">写一封</button>
+          <button type="button" class="nav-btn" data-view="drawer" role="tab" aria-selected="false">
+            抽屉 <span class="nav-count" id="drawer-count">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="open" role="tab" aria-selected="false">拆封</button>
+        </nav>
+
+        <div class="ambient-wrap">
+          <button type="button" class="ambient-trigger" id="btn-ambient-toggle" aria-expanded="false" aria-controls="ambient-popover" title="纸张与书桌氛围">
+            <span>书桌</span>
+            <span class="ambient-dot" id="ambient-dot" aria-hidden="true"></span>
+          </button>
+
+          <div class="ambient-popover" id="ambient-popover" hidden>
+            <div class="pop-section">
+              <span class="pop-label">纸张</span>
+              <div class="pop-choices" id="paper-choices">
+                <button type="button" class="pop-chip is-selected" data-paper="xuan">素宣纸</button>
+                <button type="button" class="pop-chip" data-paper="kraft">旧信笺</button>
+                <button type="button" class="pop-chip" data-paper="night">夜灯</button>
+              </div>
+            </div>
+
+            <div class="pop-section">
+              <span class="pop-label">环境音</span>
+              <div class="pop-choices" id="sound-choices">
+                <button type="button" class="pop-chip is-selected" data-sound="off">静音</button>
+                <button type="button" class="pop-chip" data-sound="rain">窗外雨</button>
+                <button type="button" class="pop-chip" data-sound="fire">炉火</button>
+              </div>
+            </div>
+
+            <div class="pop-toggles">
+              <label class="pop-check">
+                <input type="checkbox" id="toggle-pen-sound">
+                <span>写字落纸轻声</span>
+              </label>
+              <label class="pop-check">
+                <input type="checkbox" id="toggle-snow">
+                <span>窗外飘雪</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
     </header>
 
     <main class="stage">
       <!-- 写信视图 -->
       <section class="view is-active" id="view-write" aria-label="写信">
+        <div class="sheet-toolbar">
+          <div class="toolbar-group">
+            <button type="button" class="mini-btn is-selected" data-ruling="lined">横格</button>
+            <button type="button" class="mini-btn" data-ruling="plain">素纸</button>
+            <button type="button" class="mini-btn" data-ruling="grid">方格</button>
+            <button type="button" class="mini-btn" data-ruling="red">红线笺</button>
+            <span class="toolbar-sep" aria-hidden="true"></span>
+            <button type="button" class="mini-btn" id="btn-vertical-toggle" title="切换横排或传统竖排">竖排</button>
+          </div>
+
+          <div class="toolbar-group toolbar-right">
+            <div class="weather-bar" id="weather-bar" aria-label="天气或时刻标记">
+              <button type="button" class="weather-btn" data-weather="clear" title="晴">晴</button>
+              <button type="button" class="weather-btn" data-weather="cloud" title="多云">云</button>
+              <button type="button" class="weather-btn" data-weather="rain" title="雨">雨</button>
+              <button type="button" class="weather-btn" data-weather="snow" title="雪">雪</button>
+              <button type="button" class="weather-btn" data-weather="wind" title="风">风</button>
+              <button type="button" class="weather-btn" data-weather="night" title="深夜">夜</button>
+            </div>
+            <span class="meta-dot" aria-hidden="true">·</span>
+            <span class="word-count" id="word-count">0 字</span>
+          </div>
+        </div>
+
         <div class="sheet-wrap" id="sheet-wrap">
           <canvas id="burn-canvas" class="burn-canvas" aria-hidden="true"></canvas>
 
-          <article class="sheet is-lined" id="letter-sheet">
-            <div class="sheet-head">
-              <label class="field-to">
-                <span class="field-label">致</span>
-                <input
-                  type="text"
-                  id="input-to"
-                  maxlength="60"
-                  placeholder="某个人，或者几个月后的自己"
-                  autocomplete="off"
-                >
-              </label>
+          <div class="stamp-ritual" id="stamp-ritual" hidden aria-hidden="true">
+            <div class="stamp-ritual-inner" id="stamp-ritual-seal"></div>
+            <p class="stamp-ritual-text" id="stamp-ritual-text">封口盖印中</p>
+          </div>
 
-              <div class="sheet-tools">
-                <button type="button" class="text-btn" id="toggle-lines" title="切换横格与白纸">无格纸</button>
-                <span class="meta-dot" aria-hidden="true">·</span>
-                <span class="word-count" id="word-count">0 字</span>
+          <article class="sheet ruling-lined" id="letter-sheet">
+            <div class="sheet-paper-grain" aria-hidden="true"></div>
+            <div class="sheet-creases" aria-hidden="true"></div>
+
+            <div class="sheet-inner">
+              <div class="sheet-head">
+                <label class="field-to">
+                  <span class="field-label">致</span>
+                  <input
+                    type="text"
+                    id="input-to"
+                    maxlength="60"
+                    placeholder="某个人，或者几个月后的自己"
+                    autocomplete="off"
+                  >
+                </label>
+                <span class="head-weather-tag" id="head-weather-tag" hidden></span>
               </div>
-            </div>
 
-            <div class="sheet-body-wrap">
-              <textarea
-                id="input-body"
-                class="letter-body"
-                rows="12"
-                placeholder="写点本来想发出去、后来还是算了的话。所有内容只留在当前浏览器，不传给任何服务器。"
-                spellcheck="false"
-              ></textarea>
-            </div>
+              <div class="sheet-body-wrap">
+                <textarea
+                  id="input-body"
+                  class="letter-body"
+                  rows="12"
+                  placeholder="写点本来想发出去、后来还是算了的话。所有内容只留在当前浏览器，不传给任何服务器。"
+                  spellcheck="false"
+                ></textarea>
+              </div>
 
-            <div class="sheet-sign">
-              <label class="sign-field">
-                <span class="field-label">落款</span>
-                <input type="text" id="input-from" maxlength="40" placeholder="可不填" autocomplete="off">
-              </label>
-              <label class="sign-field sign-date">
-                <span class="field-label">日期</span>
-                <input type="date" id="input-date">
-              </label>
+              <div class="sheet-sign">
+                <label class="sign-field">
+                  <span class="field-label">落款</span>
+                  <input type="text" id="input-from" maxlength="40" placeholder="可不填" autocomplete="off">
+                </label>
+                <label class="sign-field sign-date">
+                  <span class="field-label">日期</span>
+                  <input type="date" id="input-date">
+                </label>
+              </div>
             </div>
 
             <div class="sheet-actions">
               <div class="actions-left">
-                <button type="button" class="btn btn-primary" id="btn-seal-toggle">折好放进抽屉</button>
-                <button type="button" class="btn" id="btn-capsule-toggle">导出 .unsent 胶囊</button>
+                <button type="button" class="btn btn-primary" id="btn-seal-toggle">折好封存</button>
+                <button type="button" class="btn" id="btn-capsule-toggle">生成胶囊</button>
+                <button type="button" class="btn btn-subtle" id="btn-editor-poster">存为信笺图</button>
               </div>
               <div class="actions-right">
                 <button type="button" class="btn btn-burn" id="btn-burn">烧掉</button>
               </div>
             </div>
 
+            <!-- 烧掉二次确认条（带可选灰烬记录） -->
+            <div class="burn-confirm-bar" id="burn-confirm-bar" hidden>
+              <label class="burn-check">
+                <input type="checkbox" id="burn-keep-ash" checked>
+                <span>在抽屉底部只留一行日期与字数（不留原文）</span>
+              </label>
+              <div class="panel-btns">
+                <button type="button" class="text-btn" id="btn-burn-cancel">算了</button>
+                <button type="button" class="btn btn-danger-solid" id="btn-burn-confirm">确定烧掉</button>
+              </div>
+            </div>
+
             <!-- 封存进抽屉面板 -->
             <div class="panel" id="panel-seal" hidden>
-              <div class="panel-row">
-                <span class="panel-title">约定拆封时间</span>
-                <div class="chip-group" id="seal-presets">
-                  <button type="button" class="chip is-selected" data-days="0">随时可看</button>
-                  <button type="button" class="chip" data-days="7">7 天后</button>
-                  <button type="button" class="chip" data-days="30">30 天后</button>
-                  <button type="button" class="chip" data-days="180">半年后</button>
-                  <button type="button" class="chip" data-days="custom">选日期</button>
+              <div class="panel-grid">
+                <div class="panel-main">
+                  <div class="panel-row">
+                    <span class="panel-title">拆封日期</span>
+                    <div class="chip-group" id="seal-presets">
+                      <button type="button" class="chip is-selected" data-days="0">随时可看</button>
+                      <button type="button" class="chip" data-days="7">7 天后</button>
+                      <button type="button" class="chip" data-days="30">30 天后</button>
+                      <button type="button" class="chip" data-days="180">半年后</button>
+                      <button type="button" class="chip" data-days="custom">选日期</button>
+                    </div>
+                  </div>
+                  <div class="panel-row" id="seal-custom-row" hidden>
+                    <label class="panel-input-label">
+                      <span>指定日期</span>
+                      <input type="date" id="seal-unlock-date">
+                    </label>
+                  </div>
+
+                  <div class="panel-row">
+                    <span class="panel-title">火漆颜色</span>
+                    <div class="wax-swatches" id="seal-wax-colors"></div>
+                  </div>
+
+                  <div class="panel-row">
+                    <span class="panel-title">火漆印记</span>
+                    <div class="chip-group" id="seal-wax-emblems"></div>
+                    <input type="text" class="wax-char-input" id="seal-wax-char" maxlength="1" placeholder="或刻一字" autocomplete="off">
+                  </div>
+                </div>
+
+                <div class="panel-preview">
+                  <div id="seal-wax-preview"></div>
+                  <span class="preview-caption">封口印样</span>
                 </div>
               </div>
-              <div class="panel-row" id="seal-custom-row" hidden>
-                <label class="panel-input-label">
-                  <span>拆封日期</span>
-                  <input type="date" id="seal-unlock-date">
-                </label>
-              </div>
+
               <div class="panel-foot">
                 <span class="panel-hint" id="seal-hint">不设时间锁，随时都能从抽屉里翻出来看。</span>
                 <div class="panel-btns">
                   <button type="button" class="text-btn" data-close-panel>取消</button>
-                  <button type="button" class="btn btn-primary" id="btn-seal-confirm">封口收好</button>
+                  <button type="button" class="btn btn-primary" id="btn-seal-confirm">落印收好</button>
                 </div>
               </div>
             </div>
 
-            <!-- 导出 .unsent 胶囊面板 -->
+            <!-- 生成时间胶囊面板（链接 + .unsent 文件） -->
             <div class="panel" id="panel-capsule" hidden>
-              <div class="panel-row">
-                <span class="panel-title">胶囊拆封日期</span>
-                <div class="chip-group" id="capsule-presets">
-                  <button type="button" class="chip" data-days="0">不限日期</button>
-                  <button type="button" class="chip is-selected" data-days="30">30 天后</button>
-                  <button type="button" class="chip" data-days="180">半年后</button>
-                  <button type="button" class="chip" data-days="365">一年后</button>
-                  <button type="button" class="chip" data-days="custom">选日期</button>
+              <div class="panel-grid">
+                <div class="panel-main">
+                  <div class="panel-row">
+                    <span class="panel-title">拆封日期</span>
+                    <div class="chip-group" id="capsule-presets">
+                      <button type="button" class="chip" data-days="0">不限日期</button>
+                      <button type="button" class="chip" data-days="7">7 天后</button>
+                      <button type="button" class="chip is-selected" data-days="30">30 天后</button>
+                      <button type="button" class="chip" data-days="180">半年后</button>
+                      <button type="button" class="chip" data-days="365">一年后</button>
+                      <button type="button" class="chip" data-days="custom">选日期</button>
+                    </div>
+                  </div>
+                  <div class="panel-row" id="capsule-custom-row" hidden>
+                    <label class="panel-input-label">
+                      <span>指定日期</span>
+                      <input type="date" id="capsule-unlock-date">
+                    </label>
+                  </div>
+
+                  <div class="panel-row">
+                    <span class="panel-title">火漆颜色</span>
+                    <div class="wax-swatches" id="capsule-wax-colors"></div>
+                  </div>
+
+                  <div class="panel-row">
+                    <label class="panel-input-label panel-passphrase">
+                      <span>口令（可选）</span>
+                      <input type="password" id="capsule-passphrase" placeholder="留空仅做封口编码，填了用 AES-GCM 加密" autocomplete="new-password">
+                    </label>
+                  </div>
+                </div>
+
+                <div class="panel-preview">
+                  <div id="capsule-wax-preview"></div>
+                  <span class="preview-caption">胶囊蜡封</span>
                 </div>
               </div>
-              <div class="panel-row" id="capsule-custom-row" hidden>
-                <label class="panel-input-label">
-                  <span>拆封日期</span>
-                  <input type="date" id="capsule-unlock-date">
-                </label>
-              </div>
-              <div class="panel-row">
-                <label class="panel-input-label panel-passphrase">
-                  <span>口令（可选）</span>
-                  <input type="password" id="capsule-passphrase" placeholder="留空则只做封口编码，填了会用 AES-GCM 加密" autocomplete="new-password">
-                </label>
-              </div>
+
               <div class="panel-foot">
-                <span class="panel-hint" id="capsule-hint">导出的 .unsent 文件可以留在硬盘里，也可以发给朋友等到日期再拆。</span>
+                <span class="panel-hint" id="capsule-hint">可复制加密链接直接发给朋友，或导出 .unsent 文件存档。</span>
                 <div class="panel-btns">
                   <button type="button" class="text-btn" data-close-panel>取消</button>
-                  <button type="button" class="btn btn-primary" id="btn-capsule-export">下载文件</button>
+                  <button type="button" class="btn" id="btn-capsule-link">复制胶囊链接</button>
+                  <button type="button" class="btn btn-primary" id="btn-capsule-export">下载 .unsent</button>
                 </div>
               </div>
             </div>
           </article>
 
           <div class="ash-note" id="ash-note" hidden>
-            <p>已烧掉，没留下记录。</p>
+            <p id="ash-note-text">已烧掉，没留下记录。</p>
             <button type="button" class="text-btn" id="btn-new-sheet">铺一张新纸</button>
           </div>
         </div>
 
-        <p class="desk-footnote" id="desk-footnote">草稿会自动留在本地浏览器里。按 Ctrl + Enter 可直接收进抽屉。</p>
+        <p class="desk-footnote" id="desk-footnote">草稿会自动留在本地浏览器里。按 Ctrl + Enter 可直接展开封存。</p>
       </section>
 
       <!-- 抽屉视图 -->
       <section class="view" id="view-drawer" aria-label="抽屉">
         <div class="drawer-head">
-          <p class="drawer-intro" id="drawer-summary">抽屉里还没有信。</p>
+          <div class="drawer-stats">
+            <p class="drawer-intro" id="drawer-summary">抽屉里还没有信。</p>
+          </div>
           <div class="drawer-tools">
-            <button type="button" class="text-btn" id="btn-backup-export">导出备份</button>
+            <div class="layout-switch" role="group" aria-label="抽屉布局">
+              <button type="button" class="mini-btn is-selected" data-layout="grid">信封</button>
+              <button type="button" class="mini-btn" data-layout="timeline">时间轴</button>
+            </div>
+            <span class="meta-dot" aria-hidden="true">·</span>
+            <button type="button" class="text-btn" id="btn-backup-export">备份</button>
             <span class="meta-dot" aria-hidden="true">·</span>
             <label class="text-btn file-label">
-              导入备份
+              导入
               <input type="file" id="input-backup-import" accept=".json,application/json" hidden>
             </label>
           </div>
         </div>
 
-        <div class="envelope-list" id="envelope-list"></div>
+        <div class="drawer-controls" id="drawer-controls" hidden>
+          <div class="filter-group" id="drawer-filters">
+            <button type="button" class="mini-btn is-selected" data-filter="all">全部</button>
+            <button type="button" class="mini-btn" data-filter="sealed">封口中</button>
+            <button type="button" class="mini-btn" data-filter="open">可拆阅</button>
+            <button type="button" class="mini-btn" data-filter="starred">收藏</button>
+          </div>
+          <input type="search" class="drawer-search" id="drawer-search" placeholder="搜收件人或已拆信件内容" autocomplete="off">
+        </div>
+
+        <div class="envelope-grid" id="envelope-list"></div>
 
         <div class="empty-drawer" id="empty-drawer" hidden>
-          <p>写完封好的信会叠放在这里。</p>
+          <p id="empty-drawer-text">写完封好的信会叠放在这里。</p>
           <div class="empty-actions">
             <button type="button" class="btn" id="btn-go-write">去写一封</button>
             <button type="button" class="text-btn" id="btn-read-sample">拆一封示例信看看</button>
           </div>
         </div>
+
+        <details class="ash-log" id="ash-log" hidden>
+          <summary>
+            <span id="ash-log-title">灰烬记</span>
+            <button type="button" class="text-btn" id="btn-clear-ashes">清空</button>
+          </summary>
+          <ul class="ash-log-list" id="ash-log-list"></ul>
+        </details>
       </section>
 
-      <!-- 拆封文件视图 -->
-      <section class="view" id="view-open" aria-label="拆封文件">
+      <!-- 拆封视图（.unsent 文件 + 胶囊链接） -->
+      <section class="view" id="view-open" aria-label="拆封">
         <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="选择或拖入 .unsent 文件">
           <input type="file" id="input-capsule-file" accept=".unsent,.json" hidden>
           <p class="dropzone-title">把 .unsent 文件拖到这里</p>
-          <p class="dropzone-sub">或者点一下从电脑里挑文件。解析完全在本地完成。</p>
+          <p class="dropzone-sub">或者点一下从电脑里挑文件，解析完全在本地完成。</p>
         </div>
+
+        <form class="link-open-form" id="link-open-form">
+          <input type="text" id="input-capsule-link" placeholder="也可以把朋友发来的胶囊链接粘在这里拆封" autocomplete="off">
+          <button type="submit" class="btn">解析链接</button>
+        </form>
 
         <div class="capsule-gate" id="capsule-gate" hidden></div>
       </section>
 
-      <!-- 阅读视图（抽屉与胶囊共用） -->
+      <!-- 阅读视图 -->
       <section class="view" id="view-read" aria-label="读信">
         <div class="read-bar">
           <button type="button" class="text-btn" id="btn-read-back">← 返回</button>
@@ -208,6 +361,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js"></script>
+  <script src="js/crypto.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/poster.js" defer></script>
+  <script src="js/app.js" defer></script>
 </body>
 </html>
